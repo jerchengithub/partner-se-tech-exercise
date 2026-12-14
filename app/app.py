@@ -3,12 +3,16 @@ from datetime import datetime
 
 from flask import Flask, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.engine import make_url
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv(
+database_url = make_url(os.getenv(
     'DATABASE_URL',
     'postgresql://postgres:postgres@db:5432/todos'
-)
+))
+if database_url.drivername == 'postgresql':
+    database_url = database_url.set(drivername='postgresql+pg8000')
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 
@@ -70,4 +74,4 @@ with app.app_context():
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=8000, debug=True)
+    app.run(host='0.0.0.0', port=8000)

@@ -24,17 +24,24 @@ This starter intentionally includes several issues for the candidate to evaluate
 
 ## Run locally
 
-```bash
-docker compose up --build
+Start Docker Desktop with Compose v2. Obtain a Chainguard Libraries identity ID
+and pull token from the exercise contact. In PowerShell, run from the repo root:
+
+```powershell
+$identity = Read-Host 'Chainguard Libraries identity ID'
+$token = Read-Host 'Chainguard Libraries pull token' -AsSecureString
+$env:CHAINGUARD_NETRC = "machine libraries.cgr.dev login $identity password $([pscredential]::new($identity, $token).GetNetworkCredential().Password)"
+try {
+    docker compose up --build -d
+} finally {
+    Remove-Item Env:CHAINGUARD_NETRC -ErrorAction SilentlyContinue
+}
 ```
 
-Then open <http://localhost:8000>.
+Open <http://localhost:8000>. Use `docker compose logs web` to diagnose startup
+and `docker compose down` to stop the stack while keeping the database volume.
 
-## ⚠️ Chainguard Libraries Access
-
-**Configuring Python dependency installation to use Chainguard Libraries is a required part of this exercise.**
-
-If you have not been provided with a Chainguard Libraries token and identity ID, **please request one before starting**. You will need these credentials to complete the Libraries portion of the exercise. Do not submit without attempting this step — if access cannot be arranged, document what you would have done and why.
+See [EXERCISE.md](EXERCISE.md) for the changes, tradeoffs, and smoke test.
 
 ## Candidate deliverables
 
